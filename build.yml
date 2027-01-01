@@ -1,0 +1,22 @@
+name: Build Theios Harmony
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: { run: { shell: "msys2 {0}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: git make mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf
+      - run: |
+          git clone --recursive https://github.com/DISTRHO/DPF.git
+          cp -r source/TheiosHarmony DPF/examples/
+          make -C DPF dgl
+          make -C DPF/examples/TheiosHarmony
+          mkdir out
+          cp -r DPF/bin/TheiosHarmony.vst3 out/
+          cp DPF-LICENSE.txt out/TheiosHarmony.vst3/
+      - uses: actions/upload-artifact@v4
+        with: { name: TheiosHarmony, path: out }
